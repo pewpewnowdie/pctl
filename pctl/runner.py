@@ -69,5 +69,6 @@ def run(pytest_args, run_id):
   result['log_path'] = log_path
   result['artifacts'] = {'json_hash': sha256(json_path),
                          'log_hash': sha256(log_path)}
+  result['ended_at'] = datetime.utcnow().isoformat() + "Z"
 
   return result
