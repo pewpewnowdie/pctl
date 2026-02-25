@@ -3,6 +3,8 @@ import shutil
 import tempfile
 import uuid
 import datetime
+import subprocess
+import sys
 
 def get_work_dir(run_id=None):
     if run_id is None:
@@ -12,7 +14,12 @@ def get_work_dir(run_id=None):
     return work_dir
 
 def get_pytest():
-    pytest_path = shutil.which("pytest")
-    if pytest_path is None:
-        raise FileNotFoundError("pytest not found in PATH. Please install pytest to use pctl.")
-    return pytest_path
+    global_python = os.path.join(sys.base_prefix, "python.exe")
+    result = subprocess.run(
+        [global_python, "-m", "pytest", "--version"],
+        capture_output=True,
+        text=True
+    )
+    if result.returncode != 0:
+        raise FileNotFoundError("Global pytest not found")
+    return [global_python, "-m", "pytest"]

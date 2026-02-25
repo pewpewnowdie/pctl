@@ -7,6 +7,7 @@ import json
 from pctl.hashing import sha256
 import shutil
 from pprint import pprint
+import sys
 
 def parse_json(json_path):
   with open(json_path, "r") as f:
@@ -49,7 +50,7 @@ def run(pytest_args, run_id):
   report_path = os.path.join(work_dir, "report")
   html_path = os.path.join(report_path, "index.html")
 
-  pytest_cmd = [get_pytest()] + pytest_args + ["--json-report", f"--json-report-file={json_path}", f"--html={html_path}"]
+  pytest_cmd = get_pytest() + pytest_args + ["--json-report", f"--json-report-file={json_path}", f"--html={html_path}"]
 
   proc = subprocess.Popen(
     pytest_cmd,
@@ -65,6 +66,15 @@ def run(pytest_args, run_id):
       f.write(line)
 
   proc.wait()
+  if proc.returncode == 4:
+    print("[red]Error: pytest command line usage error.[/red]")
+    sys.exit(4)
+  if proc.returncode == 3:
+    print("[red]Error: An internal error happened while executing tests.[/red]")
+    sys.exit(3)
+  if proc.returncode == 5:
+    print("[red]Error: No tests found.[/red]")
+    sys.exit(5)
 
   shutil.make_archive(report_path, "zip", report_path)
 
