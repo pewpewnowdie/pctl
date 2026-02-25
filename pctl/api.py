@@ -52,7 +52,8 @@ def stop_test(run_id, meta, upload_token, access_token):
      },
      files={
        "json_file": open(meta.get("json_path"), "rb"),
-       "log": open(meta.get("log_path"), "rb"), 
+       "log": open(meta.get("log_path"), "rb"),
+       "report_zip": open(meta.get("report_path"), "rb"),
      }, 
      headers=headers
   )

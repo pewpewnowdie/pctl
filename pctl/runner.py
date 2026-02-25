@@ -5,6 +5,7 @@ from pctl.config import get_pytest, get_work_dir
 from datetime import datetime
 import json
 from pctl.hashing import sha256
+import shutil
 from pprint import pprint
 
 def parse_json(json_path):
@@ -45,8 +46,10 @@ def run(pytest_args, run_id):
 
   json_path = os.path.join(work_dir, "result.json")
   log_path = os.path.join(work_dir, "pytest.log")
+  report_path = os.path.join(work_dir, "report")
+  html_path = os.path.join(report_path, "index.html")
 
-  pytest_cmd = [get_pytest()] + pytest_args + ["--json-report", f"--json-report-file={json_path}"]
+  pytest_cmd = [get_pytest()] + pytest_args + ["--json-report", f"--json-report-file={json_path}", f"--html={html_path}"]
 
   proc = subprocess.Popen(
     pytest_cmd,
@@ -63,12 +66,16 @@ def run(pytest_args, run_id):
 
   proc.wait()
 
+  shutil.make_archive(report_path, "zip", report_path)
+
   result = parse_json(json_path)
   result['exit_code'] = proc.returncode
   result['json_path'] = json_path
   result['log_path'] = log_path
+  result['report_path'] = os.path.join(work_dir, "report.zip")
   result['artifacts'] = {'json_hash': sha256(json_path),
-                         'log_hash': sha256(log_path)}
+                         'log_hash': sha256(log_path),
+                         'report_hash': sha256(os.path.join(work_dir, "report.zip"))}
   result['ended_at'] = datetime.utcnow().isoformat() + "Z"
 
   return result
