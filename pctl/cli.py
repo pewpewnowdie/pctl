@@ -91,7 +91,7 @@ def main():
   upload_token = start_resp.get("upload_token")
 
   print("[dim]Running Pytest...[/dim]\n") 
-  result = run(pytest_args, upload_token)
+  result = run(pytest_args, run_id)
 
   try:
     stop_resp = stop_test(run_id, result, upload_token, access_token)

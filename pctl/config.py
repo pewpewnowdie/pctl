@@ -14,12 +14,20 @@ def get_work_dir(run_id=None):
     return work_dir
 
 def get_pytest():
-    global_python = os.path.join(sys.base_prefix, "python.exe")
     result = subprocess.run(
-        [global_python, "-m", "pytest", "--version"],
+        ["where", "python"],
         capture_output=True,
         text=True
     )
+
     if result.returncode != 0:
-        raise FileNotFoundError("Global pytest not found")
-    return [global_python, "-m", "pytest"]
+        raise FileNotFoundError("System python not found")
+
+    for path in result.stdout.splitlines():
+        if "Scripts" in path and ".venv" in path.lower():
+            continue
+        if "AppData" in path and "Temp" in path:
+            continue
+        return [path, "-m", "pytest"]
+
+    raise FileNotFoundError("Global python not found")
